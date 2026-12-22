@@ -1,6 +1,6 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
+  "short_name": "ScholarStep",
+  "name": "ScholarStep - מערכת מלגות",
   "icons": [
     {
       "src": "favicon.ico",
