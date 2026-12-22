@@ -2,6 +2,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import { uploadDocumentAsync } from '../../../redux/requestSlice';
 import { CURRENT_ACADEMIC_YEAR } from "../../../utils/dateUtils";
 import { useState } from 'react';
+import { getMyDocumentLink } from '../../../services/requestService';
+import { openDocument } from '../../../utils/openDocument';
 
 /**
  * FileUpload - קומפוננטה גנרית להעלאת מסמכים.
@@ -14,17 +16,17 @@ export const FileUpload = ({ fieldName, label, disabled }) => {
     const dispatch = useDispatch();
     
    /**
-     * Selector חכם: שליפת ה-URL של הקובץ הספציפי מתוך אובייקט ה-documents בסטייט.
-     * אם קיים URL, המערכת תדע להציג חיווי "קובץ שמור".
+     * Selector חכם: שליפת המזהה של הקובץ הספציפי מתוך אובייקט ה-documents בסטייט.
+     * אם קיים מזהה, המערכת תדע להציג חיווי "קובץ שמור".
      */
-    const url = useSelector(state => state.request.currentRequest.documents?.[fieldName]);
+    const savedDocument = useSelector(state => state.request.currentRequest.documents?.[fieldName]);
     const [isUploading, setIsUploading] = useState(false);
     /**
      * handleChange - טיפול בבחירת קובץ.
      * ברגע שהמשתמש בוחר קובץ, נשלח Thunk אסינכרוני המבצע:
      * 1. יצירת FormData.
      * 2. העלאה לשרת.
-     * 3. עדכון ה-URL שחזר בתוך הסטייט של הבקשה הנוכחית.
+     * 3. עדכון המזהה שחזר בתוך הסטייט של הבקשה הנוכחית.
      */
     const handleChange = async (e) => {
         const file = e.target.files[0];
@@ -47,13 +49,13 @@ if (file.size > 5 * 1024 * 1024) {
             {label && <label>{label}</label>}
             
             {/* תצוגת סטטוס קובץ קיים */}
-            {url && (
+            {savedDocument && (
                 <div className="existing-file-status">
                     <span className="success-icon">✅</span>
                     <span className="status-text">קובץ שמור במערכת</span>
-                    <a href={url} target="_blank" rel="noreferrer" className="view-link">
+                    <button type="button" className="view-link" onClick={() => openDocument(() => getMyDocumentLink(fieldName))}>
                         צפייה בקובץ
-                    </a>
+                    </button>
                 </div>
             )}
 
@@ -64,7 +66,7 @@ if (file.size > 5 * 1024 * 1024) {
                     onChange={handleChange}
                     disabled={disabled} 
                 />
-                {url && !disabled && (
+                {savedDocument && !disabled && (
                     <small className="replace-note">ניתן לבחור קובץ חדש כדי להחליף את הקיים</small>
                 )}
             </div>

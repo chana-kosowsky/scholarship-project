@@ -61,13 +61,13 @@ export const submitFinalAsync = createAsyncThunk(
     }
 );
 
-// העלאת מסמך וקבלת הכתובת (URL) שלו מהשרת
+// העלאת מסמך וקבלת המזהה שלו מהשרת
 export const uploadDocumentAsync = createAsyncThunk(
     'request/uploadDocument',
     async ({ fieldName, file, academicYear }, thunkAPI) => {
         try {
             const response = await uploadFile(fieldName, file, academicYear);
-            return { fieldName, url: response.url };
+            return { fieldName, document: response.document };
         } catch (error) {
             return thunkAPI.rejectWithValue(error.response?.data || "שגיאה בהעלאה");
         }
@@ -310,7 +310,7 @@ const requestSlice = createSlice({
             })
             //העלאת קבצים
             .addCase(uploadDocumentAsync.fulfilled, (state, action) => {
-                const { fieldName, url } = action.payload;
+                const { fieldName, document } = action.payload;
                 if (!state.currentRequest) {
                     state.currentRequest = {};
                 }
@@ -319,7 +319,7 @@ const requestSlice = createSlice({
                 if (!state.currentRequest.documents) {
                     state.currentRequest.documents = {};
                 }
-                state.currentRequest.documents[fieldName] = url;
+                state.currentRequest.documents[fieldName] = document;
             })
             //מחיקת טיוטה
             .addCase(deleteDraftAsync.fulfilled, (state) => {
