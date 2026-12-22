@@ -2,6 +2,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { uploadDocumentAsync } from '../../../redux/requestSlice';
 import { CURRENT_ACADEMIC_YEAR } from "../../../utils/dateUtils";
 import { useState } from 'react';
+import Swal from 'sweetalert2';
 import { getMyDocumentLink } from '../../../services/requestService';
 import { openDocument } from '../../../utils/openDocument';
 
@@ -31,17 +32,19 @@ export const FileUpload = ({ fieldName, label, disabled }) => {
     const handleChange = async (e) => {
         const file = e.target.files[0];
         if (!file) return;
-if (file.size > 5 * 1024 * 1024) {
-  alert("הקובץ כבד מדי")
-  return
-}
-   setIsUploading(true);
-      await  dispatch(uploadDocumentAsync({
-            fieldName,
-            file,
-            academicYear: CURRENT_ACADEMIC_YEAR
-        }));
-        setIsUploading(false);
+        if (file.size > 5 * 1024 * 1024) {
+            Swal.fire({ icon: 'error', title: 'הקובץ לא הועלה', text: 'הקובץ גדול מדי, הגודל המרבי הוא 5MB' });
+            return;
+        }
+
+        setIsUploading(true);
+        try {
+            await dispatch(uploadDocumentAsync({ fieldName, file, academicYear: CURRENT_ACADEMIC_YEAR })).unwrap();
+        } catch (error) {
+            Swal.fire({ icon: 'error', title: 'הקובץ לא הועלה', text: error.message || error });
+        } finally {
+            setIsUploading(false);
+        }
     };
 
     return (

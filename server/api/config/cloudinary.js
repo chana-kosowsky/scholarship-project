@@ -56,7 +56,13 @@ const storage = {
             type: DELIVERY_TYPE,
             public_id: `${file.fieldname}_${Date.now()}`,
         }, (error, result) => {
-            if (error) return cb(error);
+            if (error) {
+                // 400 פירושו ש-Cloudinary דחה את הקובץ עצמו, למשל בגלל סוג לא מתאים
+                if (error.http_code === 400) {
+                    error = Object.assign(new Error("הקובץ אינו תקין, ניתן להעלות JPG, PNG או PDF"), { statusCode: 400 });
+                }
+                return cb(error);
+            }
             cb(null, { filename: result.public_id, format: result.format, size: result.bytes });
         });
 
