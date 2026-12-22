@@ -3,7 +3,6 @@ import dotenv from 'dotenv';
 dotenv.config();
 
 import { v2 as cloudinary } from 'cloudinary';
-import { CloudinaryStorage } from 'multer-storage-cloudinary';
 import multer from 'multer';
 
 
@@ -24,10 +23,7 @@ const DELIVERY_TYPE = 'authenticated';
 const DOCUMENT_LINK_SECONDS = 5 * 60;
 
 /** המזהה שנשמר במסד הנתונים במקום קישור, למשל: scholarships/123/file_456.pdf */
-export const getDocumentRef = (file) => {
-    const format = file.path.split('.').pop();
-    return `${file.filename}.${format}`;
-};
+export const getDocumentRef = (file) => `${file.filename}.${file.format}`;
 
 /** יוצר קישור חתום לצפייה במסמך, שפג אחרי 5 דקות */
 export const getTemporaryDocumentUrl = (documentRef) => {
@@ -46,21 +42,33 @@ export const deleteUploadedDocument = (file) =>
     cloudinary.uploader.destroy(file.filename, { type: DELIVERY_TYPE, invalidate: true });
 
 /**
- * 2. CloudinaryStorage - הגדרת מנוע האחסון:
+ * 2. מנוע האחסון - מעביר כל קובץ ישירות מהבקשה ל-Cloudinary:
  * - folder: ארגון היררכי - כל המסמכים של משתמש מסוים יישמרו בתיקייה שלו.
  * - allowed_formats: הגבלת סוגי קבצים למניעת העלאת קבצים זדוניים (כמו .exe).
  * - public_id: יצירת שם קובץ ייחודי המבוסס על סוג השדה (למשל studyProof) וזמן ההעלאה.
  */
-const storage = new CloudinaryStorage({
-    cloudinary,
-    params: (req, file) => ({
-        folder: `scholarships/${req.user.id}`,  // תיקייה נפרדת לכל משתמש
-        allowed_formats: ['jpg', 'jpeg', 'png', 'pdf'],
-        resource_type: 'auto',
-        type: DELIVERY_TYPE,
-        public_id: `${file.fieldname}_${Date.now()}`,
-    }),
-});
+const storage = {
+    _handleFile(req, file, cb) {
+        const uploadStream = cloudinary.uploader.upload_stream({
+            folder: `scholarships/${req.user.id}`,  // תיקייה נפרדת לכל משתמש
+            allowed_formats: ['jpg', 'jpeg', 'png', 'pdf'],
+            resource_type: 'auto',
+            type: DELIVERY_TYPE,
+            public_id: `${file.fieldname}_${Date.now()}`,
+        }, (error, result) => {
+            if (error) return cb(error);
+            cb(null, { filename: result.public_id, format: result.format, size: result.bytes });
+        });
+
+        file.stream.pipe(uploadStream);
+    },
+
+    // multer קורא לפונקציה הזו כשההעלאה נכשלה באמצע, למשל כשהקובץ גדול מדי
+    _removeFile(req, file, cb) {
+        deleteUploadedDocument(file).then(() => cb(null), cb);
+    },
+};
+
 // 3. הגדרת מגבלת גודל (Multer) - חוסם העלאת קבצים כבדים מדי (מעל 5MB) כדי לחסוך רוחב פס.
 export const upload = multer({
     storage,
