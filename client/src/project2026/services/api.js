@@ -29,8 +29,9 @@ api.interceptors.response.use(
         switch (status) {
             
             case 401:
-                // אם נכשלנו בבקשת refresh - לעצור מיד ולזרוק שגיאה
-                if (originalRequest.url.includes('/auth/refresh')) {
+                // בכניסה, 401 פירושו פרטים שגויים ולא טוקן שפג, ולכן אין מה לחדש.
+                // גם אם בקשת ה-refresh עצמה נכשלה - לעצור מיד ולזרוק שגיאה
+                if (['/auth/login', '/auth/refresh'].some(path => originalRequest.url.includes(path))) {
                     return Promise.reject(error);
                 }
 

@@ -6,6 +6,7 @@ import Swal from "sweetalert2";
 import "../../styles/auth.css";
 import { useFormValidation } from "../../hooks/useFormValidation";
 import { rules } from "../../utils/validationRules";
+import { PasswordToggle } from "./PasswordToggle";
 
 // ─── Logo Icon ───────────────────────────────────────────────────────────────
 const PaperPlaneIcon = () => (
@@ -23,11 +24,13 @@ const PaperPlaneIcon = () => (
 const Field = ({ type = "text", label, value, error, onChange, onBlur, autoComplete, suggestions = [] }) => {
   // יצירת מזהה ייחודי לרשימה כדי לקשר בין ה-input ל-datalist
   const listId = `list-${label.replace(/\s+/g, '')}`;
+  const isPassword = type === "password";
+  const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div className="field-wrapper">
       <input
-        type={type}
+        type={isPassword && showPassword ? "text" : type}
         placeholder=" "
         value={value}
         className={error ? "input-error" : ""}
@@ -38,6 +41,9 @@ const Field = ({ type = "text", label, value, error, onChange, onBlur, autoCompl
         list={suggestions.length > 0 ? listId : undefined}
       />
       <label>{label}</label>
+      {isPassword && (
+        <PasswordToggle visible={showPassword} onToggle={() => setShowPassword(v => !v)} />
+      )}
 
       {/* יצירת רשימת האפשרויות שהדפדפן מציג למשתמש */}
       {suggestions.length > 0 && (

@@ -1,6 +1,7 @@
 import User from '../models/User.js'; // ייבוא שכבת ה-Model
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import { normalizeTz } from '../utils/normalizeTz.js';
 
 // ─── פונקציית עזר: יצירת שתי עוגיות ────────────────────────────────────────
 // מרוכזת כאן כדי שלא נחזור על אותו קוד ב-register וב-login
@@ -35,7 +36,8 @@ const setAuthCookies = (res, userId, userRole) => {
 //הרשמה
 export const register = async (req, res,next) => {
      try {
-        const { tz, firstName, lastName,email, password } = req.body;
+        const { firstName, lastName,email, password } = req.body;
+        const tz = normalizeTz(req.body.tz);
 
         // בדיקה אם המשתמש קיים
         const existingUser = await User.findOne({ tz });
@@ -66,7 +68,8 @@ export const register = async (req, res,next) => {
 //התחברות
 export const login = async (req, res,next) => {
    try{
-        const { tz, password } = req.body;
+        const { password } = req.body;
+        const tz = normalizeTz(req.body.tz);
 
         // חיפוש משתמש
         const user = await User.findOne({ tz });
@@ -85,6 +88,7 @@ export const login = async (req, res,next) => {
             message: 'התחברת בהצלחה',
             user: {
                 id: user._id,
+                tz: user.tz,
                 firstName: user.firstName,
                 lastName: user.lastName,
                 email: user.email,
