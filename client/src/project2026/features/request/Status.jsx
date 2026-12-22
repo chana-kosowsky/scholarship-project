@@ -25,9 +25,10 @@ export const Status = () => {
   const currentUser  = useSelector(state => state.user.currentUser);
   const activeDraft  = useSelector(state => state.request.currentRequest);
 
+  // נטען מחדש בכל כניסה לדף, כדי להציג את החלטת המנהל העדכנית
   useEffect(() => {
-    if (userRequests.length === 0) dispatch(fetchUserHistoryAsync());
-  }, [dispatch, userRequests.length]);
+    dispatch(fetchUserHistoryAsync());
+  }, [dispatch]);
 
   const currentRequest = userRequests.find(req => req.academicYear === CURRENT_ACADEMIC_YEAR);
 
