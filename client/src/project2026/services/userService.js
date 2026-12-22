@@ -1,4 +1,4 @@
-import api from './api'; // בהנחה שיש לך קובץ api.js עם axios instance
+import api from './api';
 
 /**
  * userService - שירות ניהול משתמשים ואבטחה.

@@ -20,7 +20,7 @@ export const Status = () => {
   const [showAppeal, setShowAppeal] = useState(false);
   const [appealText, setAppealText] = useState("");
 
-  // ── Redux (לוגיקה מקורית שמורה) ──────────────────────────────────────────
+  // ── Redux ──────────────────────────────────────────
   const { userRequests, loading } = useSelector(state => state.request);
   const currentUser  = useSelector(state => state.user.currentUser);
   const activeDraft  = useSelector(state => state.request.currentRequest);
@@ -32,7 +32,7 @@ export const Status = () => {
 
   const currentRequest = userRequests.find(req => req.academicYear === CURRENT_ACADEMIC_YEAR);
 
-  // ── Appeal (לוגיקה מקורית שמורה) ─────────────────────────────────────────
+  // ── Appeal ─────────────────────────────────────────
   const handleSubmitAppeal = () => {
     if (!appealText) return;
     Swal.fire({

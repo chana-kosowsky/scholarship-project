@@ -28,9 +28,7 @@ export const auth = (req, res, next) => {
     }
 };
 
-// middleware/validateRequest.js
-
-// פונקציית העזר (תוציאי אותה החוצה שתוכל לשמש את כולם)
+// בדיקת ספרת הביקורת של תעודת זהות
 const isValidIsraeliID = (id) => {
     let strID = String(id).trim();
     if (strID.length > 9 || isNaN(strID)) return false;
@@ -66,7 +64,7 @@ export const validateRegister = (req, res, next) => {
 
 // מידלוואר אופציונלי לבדיקה אם המשתמש הוא מנהל (עבור דף צפייה בבקשות)
 export const adminOnly = (req, res, next) => {
-    // אנחנו בודקים את השדה isAdmin (או איך שקראת לו במודל User)
+    // התפקיד נשמר בשדה role של המשתמש
     if (req.user && req.user.role === 'admin') { 
 
      return next();

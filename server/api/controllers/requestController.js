@@ -165,8 +165,8 @@ export const getCurrentYearDraft = async (req, res,next) => {
 };
 
 /**
- *  שליפת היסטוריה "רזה" - המרה לגרסה מהירה
- * שונה: הוספנו .select כדי להחזיר רק מה שצריך לרשימה
+ * שליפת היסטוריית הבקשות של המשתמש
+ * מחזירה רק את השדות שנחוצים לרשימה
  */
 export const getUserRequestHistory = async (req, res,next) => {
     try {
@@ -185,7 +185,7 @@ export const getUserRequestHistory = async (req, res,next) => {
 
 
 /**
- * 2. פונקציה חדשה: שליפת בקשה ספציפית לפי ID
+ * שליפת בקשה ספציפית לפי ID
  * נחוץ עבור: צפייה בבקשת עבר בטאב נפרד / העתקה
  */
 export const getRequestById = async (req, res,next) => {

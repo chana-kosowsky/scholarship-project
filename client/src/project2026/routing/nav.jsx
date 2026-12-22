@@ -104,7 +104,7 @@ export const Nav = () => {
 
               <div className="nav-divider" />
 
-              {/* Logout — הקומפוננטה שלך, עם className */}
+              {/* כפתור יציאה */}
               <Logout className="logout-btn" />
             </>
           ) : (

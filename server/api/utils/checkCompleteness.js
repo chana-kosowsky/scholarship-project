@@ -8,7 +8,7 @@
 export const getMissingFields = (request) => {
     const missing = [];
     
-    // רשימת כל שדות החובה לפי הקטגוריות שלך
+    // רשימת כל שדות החובה לפי קטגוריה
     const REQUIRED_FIELDS = {
         personal: ["tz", "firstName", "lastName", "birthDate", "address", "city","zipCode", "email"],
         family: ["fatherName", "motherName", "numChild", "over19"],

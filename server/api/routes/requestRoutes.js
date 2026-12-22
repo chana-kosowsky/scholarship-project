@@ -1,12 +1,12 @@
 import express from 'express';
 import { updateDraft, submitFinalRequest, getCurrentYearDraft, getUserRequestHistory, getRequestById, getAdminRequestById, getAdminWaitingRequests, updateRequestStatus, uploadDocument, deleteDraft, getMyDocumentLink, getAdminDocumentLink } from '../controllers/requestController.js';
-import { adminOnly, auth } from '../middlewares/authMiddlaware.js'
-import { validateFormats } from '../middlewares/requestMiddlawere.js'; // בודק שהנתונים תקינים
+import { adminOnly, auth } from '../middlewares/authMiddleware.js'
+import { validateFormats } from '../middlewares/requestMiddleware.js'; // בודק שהנתונים תקינים
 import { upload } from '../config/cloudinary.js';
 
 const router = express.Router();
 
-/**import 
+/**
  * מסלול לשמירת טיוטה
  * הסדר קריטי: 
  * 1. קודם בודקים Token (auth)
