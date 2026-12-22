@@ -6,7 +6,7 @@ const nameRegex = /^[a-zA-Zא-ת\s]{2,}$/;
 
 export const validateFormats = (req, res, next) => {
     // הוספנו את school ל-destructuring
-    const { personal, family, school, bank } = req.body;
+    const { family, school, bank } = req.body;
     const errors = [];
 
     // פונקציית עזר לבדיקת שמות
@@ -17,17 +17,9 @@ export const validateFormats = (req, res, next) => {
     };
 
     // בדיקות שמות
- //checkName(personal?.firstName, "שם פרטי");
-  //  checkName(personal?.lastName, "שם משפחה");
     checkName(family?.fatherName, "שם אב");
     checkName(family?.motherName, "שם אם");
     checkName(bank?.accountHolderName, "שם בעל החשבון");
-
-
-    // בדיקת אימייל
-    // if (personal?.email && !/^\S+@\S+\.\S+$/.test(personal.email)) {
-    //     errors.push("כתובת אימייל אינה תקינה");
-    // }
 
     // --- טיפול ב-SCHOOL ---
     if (school) {

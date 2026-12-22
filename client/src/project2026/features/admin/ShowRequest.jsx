@@ -48,11 +48,6 @@ useEffect(() => {
     dispatch(fetchAdminWaitingAsync({}));
   };
   const setFilter = (key, val) => setFilters(p => ({ ...p, [key]: val }));
-  // if (loading) return (
-  //   <div className="admin-page">
-  //     <div className="admin-spinner-wrap"><div className="admin-spinner" /></div>
-  //   </div>
-  // );
 
   if (error) return (
     <div className="admin-page">

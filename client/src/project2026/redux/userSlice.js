@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import userService, { getCurrentUser, login, register } from "../services/userService";
+import { getCurrentUser, login, register } from "../services/userService";
 
 /**
  * --- Async Thunks ---
