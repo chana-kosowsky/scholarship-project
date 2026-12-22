@@ -83,7 +83,7 @@ export const login = async (req, res,next) => {
         // בדיקת סיסמה
         const isMatch = await bcrypt.compare(password, user.password);
         if (!isMatch) {
-            return res.status(401).json({ message: 'סיסמה שגויה' });
+            return res.status(401).json({ message: 'תעודת זהות או סיסמה שגויים' });
         }
          setAuthCookies(res, user._id, user.role);
 
