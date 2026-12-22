@@ -6,7 +6,7 @@ import Swal from 'sweetalert2';
  * ריכוז הגדרות התקשורת מונע חזרתיות בקוד ומאפשר שינוי מהיר של כתובת השרת.
  */
 const api = axios.create({
-    baseURL: 'http://localhost:5000/api',
+    baseURL: process.env.REACT_APP_API_URL || 'http://localhost:5000/api',
     withCredentials: true,  // מאפשר שליחת עוגיות
     // הגדרת פורמט שליחת הנתונים כברירת מחדל
     headers: {
