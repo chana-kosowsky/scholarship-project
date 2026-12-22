@@ -47,7 +47,7 @@ export const getCurrentUserAsync = createAsyncThunk(
 const initialState = {
     currentUser: null,
     isLoggedIn: false,
-    loading: false,
+    loading: true, // עד שבדיקת ההתחברות הראשונה מסתיימת, כדי שדפים לא יוצגו בלי משתמש
     error: null
 };
 
@@ -95,6 +95,9 @@ const userSlice = createSlice({
             .addCase(getCurrentUserAsync.fulfilled, (state, action) => {
                 state.currentUser = action.payload;
                 state.isLoggedIn = true;
+                state.loading = false;
+            })
+            .addCase(getCurrentUserAsync.rejected, (state) => {
                 state.loading = false;
             });
     }

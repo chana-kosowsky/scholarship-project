@@ -332,9 +332,16 @@ const requestSlice = createSlice({
                 state.loading = false; // שחרור ה"תקיעה"
                 state.error = action.payload;
             })
-            // טיפול כללי בשגיאות דחייה (Optional - אפשר להוסיף לכל אחד)
+            // תחילת פעולה חדשה מנקה שגיאה ישנה, כדי שלא תישאר על המסך
             .addMatcher(
-                (action) => action.type.endsWith('/rejected'),
+                (action) => action.type.startsWith('request/') && action.type.endsWith('/pending'),
+                (state) => {
+                    state.error = null;
+                }
+            )
+            // טיפול כללי בשגיאות, רק של פעולות הבקשות (ולא של בדיקת ההתחברות)
+            .addMatcher(
+                (action) => action.type.startsWith('request/') && action.type.endsWith('/rejected'),
                 (state, action) => {
                     state.loading = false;
                     state.error = action.payload;

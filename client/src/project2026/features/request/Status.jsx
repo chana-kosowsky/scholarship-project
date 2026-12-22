@@ -54,7 +54,7 @@ export const Status = () => {
   }
 
   // ── Empty state ───────────────────────────────────────────────────────────
-  if (!currentRequest) {
+  if (!currentRequest || !currentUser) {
     return (
       <div className="status-page">
         <div className="status-state-wrap">

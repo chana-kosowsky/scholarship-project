@@ -56,7 +56,7 @@ useEffect(() => {
 
   if (error) return (
     <div className="admin-page">
-      <div className="admin-error">⚠ שגיאה בטעינת הנתונים: {error}</div>
+      <div className="admin-error">⚠ שגיאה בטעינת הנתונים: {error.message || error}</div>
     </div>
   );
 
