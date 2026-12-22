@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { updateStatusAsync, fetchAdminRequestByIdAsync } from "../../redux/requestSlice";
 import Swal from 'sweetalert2';
+import { getAdminDocumentLink } from "../../services/requestService";
+import { openDocument } from "../../utils/openDocument";
 // CSS מייובא מ-ShowRequest (admin.css)
 
 
@@ -14,6 +16,15 @@ const STATUS_CONFIG = {
   submitted: { icon: "📤", text: "הוגש", cls: "submitted" },
 };
 
+
+/** המסמכים המצורפים לבקשה והשם שמוצג לכל אחד */
+const DOCUMENT_LABELS = {
+  studentId: "ת.ז סטודנט",
+  fatherId: "ת.ז אב",
+  motherId: "ת.ז אם",
+  studyProof: "אישור לימודים",
+  bankProof: "אישור בנק",
+};
 
 /** רכיב עזר להצגת זוג תווית-ערך בצורה אחידה */
 const DetailItem = ({ label, value }) => (
@@ -166,11 +177,12 @@ export const RequestDetails = ({ row }) => {
                     <>
                       <div className="details-section-title">מסמכים מצורפים</div>
                       <div className="details-docs-row">
-                        {data.documents?.studentId && <a href={data.documents.studentId} target="_blank" rel="noreferrer" className="details-doc-link">📄 ת.ז סטודנט</a>}
-                        {data.documents?.fatherId && <a href={data.documents.fatherId} target="_blank" rel="noreferrer" className="details-doc-link">📄 ת.ז אב</a>}
-                        {data.documents?.motherId && <a href={data.documents.motherId} target="_blank" rel="noreferrer" className="details-doc-link">📄 ת.ז אם</a>}
-                        {data.documents?.studyProof && <a href={data.documents.studyProof} target="_blank" rel="noreferrer" className="details-doc-link">📄 אישור לימודים</a>}
-                        {data.documents?.bankProof && <a href={data.documents.bankProof} target="_blank" rel="noreferrer" className="details-doc-link">📄 אישור בנק</a>}
+                        {Object.entries(DOCUMENT_LABELS).map(([fieldName, label]) => data.documents[fieldName] && (
+                          <button key={fieldName} type="button" className="details-doc-link"
+                            onClick={() => openDocument(() => getAdminDocumentLink(row._id, fieldName))}>
+                            📄 {label}
+                          </button>
+                        ))}
                       </div>
                     </>
                   )}

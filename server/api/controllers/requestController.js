@@ -1,6 +1,6 @@
 import Request from '../models/Request.js';
 import User from '../models/User.js';
-import cloudinary from '../config/cloudinary.js';
+import { deleteUploadedDocument, getDocumentRef, getTemporaryDocumentUrl } from '../config/cloudinary.js';
 import { getMissingFields } from '../utils/checkCompleteness.js';
 import { getCurrentAcademicYear } from '../utils/dateHelper.js';
 /**
@@ -294,6 +294,8 @@ export const updateRequestStatus = async (req, res,next) => {
 };
 
 //טיפול בקבצים
+const DOCUMENT_FIELDS = ['studentId', 'fatherId', 'motherId', 'studyProof', 'bankProof'];
+
 export const uploadDocument = async (req, res, next) => {
     try {
         const { fieldName } = req.body;
@@ -303,14 +305,13 @@ export const uploadDocument = async (req, res, next) => {
         if (!Number.isInteger(academicYear) || academicYear <= 0)
             return res.status(400).json({ message: "חובה לציין שנה אקדמית תקינה" });
 
-        const validFields = ['studentId', 'fatherId', 'motherId', 'studyProof', 'bankProof'];
-        if (!validFields.includes(fieldName))
+        if (!DOCUMENT_FIELDS.includes(fieldName))
             return res.status(400).json({ message: "שדה לא חוקי" });
 
         if (!req.file)
             return res.status(400).json({ message: "לא נשלח קובץ" });
 
-        const fileUrl = req.file.path; // Cloudinary מחזיר URL מלא
+        const documentRef = getDocumentRef(req.file);
 
         const user = await User.findById(userId).lean();
         if (!user)
@@ -336,21 +337,54 @@ export const uploadDocument = async (req, res, next) => {
         // המסמך נשמר רק אם הבקשה עדיין טיוטה
         const updatedRequest = await Request.findOneAndUpdate(
             { userId, academicYear, status: 'draft' },
-            { $set: { [`documents.${fieldName}`]: fileUrl } },
+            { $set: { [`documents.${fieldName}`]: documentRef } },
             { new: true }
         );
 
         if (!updatedRequest) {
             // הקובץ כבר הועלה לענן, ולכן מוחקים אותו כדי שלא יישאר שם מסמך אישי מיותר
             try {
-                await cloudinary.uploader.destroy(req.file.filename, { invalidate: true });
+                await deleteUploadedDocument(req.file);
             } catch (cleanupError) {
                 console.error("מחיקת הקובץ מהענן נכשלה:", cleanupError.message);
             }
             return res.status(400).json({ message: "לא ניתן לעדכן מסמכים בבקשה שכבר הוגשה" });
         }
 
-        res.status(200).json({ url: fileUrl });
+        res.status(200).json({ document: documentRef });
+    } catch (err) {
+        next(err);
+    }
+};
+
+const sendDocumentLink = async (filter, fieldName, res) => {
+    if (!DOCUMENT_FIELDS.includes(fieldName))
+        return res.status(400).json({ message: "שדה לא חוקי" });
+
+    const request = await Request.findOne(filter).select('documents').lean();
+    const documentRef = request?.documents?.[fieldName];
+    if (!documentRef)
+        return res.status(404).json({ message: "המסמך לא נמצא" });
+
+    res.set('Cache-Control', 'no-store');
+    res.status(200).json({ url: getTemporaryDocumentUrl(documentRef) });
+};
+
+/** קישור זמני למסמך של המשתמש המחובר בלבד */
+export const getMyDocumentLink = async (req, res, next) => {
+    try {
+        const { year, fieldName } = req.params;
+        await sendDocumentLink({ userId: req.user.id, academicYear: Number(year) }, fieldName, res);
+    } catch (err) {
+        next(err);
+    }
+};
+
+/** קישור זמני למסמך בכל בקשה, למנהל בלבד */
+export const getAdminDocumentLink = async (req, res, next) => {
+    try {
+        const { id, fieldName } = req.params;
+        await sendDocumentLink({ _id: id }, fieldName, res);
     } catch (err) {
         next(err);
     }

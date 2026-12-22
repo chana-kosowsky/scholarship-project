@@ -1,5 +1,5 @@
 import express from 'express';
-import { updateDraft, submitFinalRequest, getCurrentYearDraft, getUserRequestHistory, getRequestById, getAdminRequestById, getAdminWaitingRequests, updateRequestStatus, uploadDocument, deleteDraft } from '../controllers/requestController.js';
+import { updateDraft, submitFinalRequest, getCurrentYearDraft, getUserRequestHistory, getRequestById, getAdminRequestById, getAdminWaitingRequests, updateRequestStatus, uploadDocument, deleteDraft, getMyDocumentLink, getAdminDocumentLink } from '../controllers/requestController.js';
 import { adminOnly, auth } from '../middlewares/authMiddlaware.js'
 import { validateFormats } from '../middlewares/requestMiddlawere.js'; // בודק שהנתונים תקינים
 import { upload } from '../config/cloudinary.js';
@@ -29,11 +29,13 @@ router.get('/my-request/:year', auth, getCurrentYearDraft);
 router.patch('/:id/status', auth, adminOnly, updateRequestStatus);
 //טיפול בקבצים
 router.post('/upload', auth, upload.single('file'), uploadDocument);
+router.get('/my-request/:year/documents/:fieldName', auth, getMyDocumentLink);
 
 
 //נתיבים למנהל
 router.get('/admin/waiting', auth, adminOnly, getAdminWaitingRequests);
 router.get('/admin/request/:id', auth, adminOnly, getAdminRequestById);
+router.get('/admin/request/:id/documents/:fieldName', auth, adminOnly, getAdminDocumentLink);
 
 router.delete('/:requestId', auth, deleteDraft);
 

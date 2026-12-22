@@ -19,6 +19,32 @@ cloudinary.config({
     api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+// המסמכים אישיים, ולכן הם נשמרים כך שאי אפשר לפתוח אותם בקישור רגיל
+const DELIVERY_TYPE = 'authenticated';
+const DOCUMENT_LINK_SECONDS = 5 * 60;
+
+/** המזהה שנשמר במסד הנתונים במקום קישור, למשל: scholarships/123/file_456.pdf */
+export const getDocumentRef = (file) => {
+    const format = file.path.split('.').pop();
+    return `${file.filename}.${format}`;
+};
+
+/** יוצר קישור חתום לצפייה במסמך, שפג אחרי 5 דקות */
+export const getTemporaryDocumentUrl = (documentRef) => {
+    // מסמכים שהועלו לפני המעבר לקישורים זמניים נשמרו כקישור מלא
+    if (documentRef.startsWith('http')) return documentRef;
+
+    const dot = documentRef.lastIndexOf('.');
+    return cloudinary.utils.private_download_url(documentRef.slice(0, dot), documentRef.slice(dot + 1), {
+        resource_type: 'image', // Cloudinary מסווג כך גם קובצי PDF
+        type: DELIVERY_TYPE,
+        expires_at: Math.floor(Date.now() / 1000) + DOCUMENT_LINK_SECONDS,
+    });
+};
+
+export const deleteUploadedDocument = (file) =>
+    cloudinary.uploader.destroy(file.filename, { type: DELIVERY_TYPE, invalidate: true });
+
 /**
  * 2. CloudinaryStorage - הגדרת מנוע האחסון:
  * - folder: ארגון היררכי - כל המסמכים של משתמש מסוים יישמרו בתיקייה שלו.
@@ -31,6 +57,7 @@ const storage = new CloudinaryStorage({
         folder: `scholarships/${req.user.id}`,  // תיקייה נפרדת לכל משתמש
         allowed_formats: ['jpg', 'jpeg', 'png', 'pdf'],
         resource_type: 'auto',
+        type: DELIVERY_TYPE,
         public_id: `${file.fieldname}_${Date.now()}`,
     }),
 });

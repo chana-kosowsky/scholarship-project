@@ -60,7 +60,18 @@ export const uploadFile = async (fieldName, file, academicYear) => {
     return response.data;
 };
 
+/** קישור זמני לצפייה במסמך של המשתמש המחובר */
+export const getMyDocumentLink = async (fieldName) => {
+    const response = await api.get(`/requests/my-request/${CURRENT_ACADEMIC_YEAR}/documents/${fieldName}`);
+    return response.data.url;
+};
+
 // --- פעולות מנהל (Admin) ---
+/** קישור זמני לצפייה במסמך של בקשה כלשהי */
+export const getAdminDocumentLink = async (requestId, fieldName) => {
+    const response = await api.get(`/requests/admin/request/${requestId}/documents/${fieldName}`);
+    return response.data.url;
+};
 export const getAdminWaitingRequests = async (filters = {}) => {
     /** שליפת רשימת הבקשות הממתינות לאישור, כולל תמיכה בסינונים ומיונים(Query Params) */
     const params = new URLSearchParams(filters).toString();
