@@ -5,6 +5,7 @@ import { useNavigate, NavLink } from "react-router-dom";
 import Swal from "sweetalert2";
 import { fetchCurrentDraftAsync } from "../../redux/requestSlice";
 import "../../styles/auth.css";
+import { PasswordToggle } from "./PasswordToggle";
 
 // ─── Logo Icon ───────────────────────────────────────────────────────────────
 const PaperPlaneIcon = () => (
@@ -24,6 +25,7 @@ const PaperPlaneIcon = () => (
 export const SignIn = () => {
   const [signUser, setSignUser] = useState({ tz: "", password: "" });
   const [errors, setErrors] = useState({ tz: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -114,7 +116,7 @@ export const SignIn = () => {
           <div className="field-wrapper">
             <input
               id="userPassword"
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder=" "
               className={errors.password ? "input-error" : ""}
               onChange={(e) => {
@@ -124,6 +126,7 @@ export const SignIn = () => {
               autoComplete="current-password"
             />
             <label htmlFor="userPassword">סיסמה</label>
+            <PasswordToggle visible={showPassword} onToggle={() => setShowPassword(v => !v)} />
             {errors.password && <p className="error-message">⚠ {errors.password}</p>}
           </div>
 

@@ -170,6 +170,38 @@
   box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
 }
 
+/* הצגת והסתרת סיסמה */
+.field-wrapper .password-toggle {
+  position: absolute;
+  top: 0;
+  left: 4px;
+  width: 44px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: none;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.field-wrapper .password-toggle:hover,
+.field-wrapper .password-toggle:focus-visible {
+  color: #2563eb;
+}
+
+.field-wrapper input:has(~ .password-toggle) {
+  padding-left: 48px;
+}
+
+/* הכפתור המובנה של Edge, כדי שלא יופיעו שתי עיניים */
+.field-wrapper input::-ms-reveal {
+  display: none;
+}
+
 /* Floating Label */
 .field-wrapper label {
   position: absolute;
