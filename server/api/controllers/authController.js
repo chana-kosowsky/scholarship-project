@@ -3,6 +3,13 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { normalizeTz } from '../utils/normalizeTz.js';
 
+// בפרודקשן העוגיות נשלחות רק בחיבור מאובטח (HTTPS)
+const COOKIE_OPTIONS = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax'
+};
+
 // ─── פונקציית עזר: יצירת שתי עוגיות ────────────────────────────────────────
 // מרוכזת כאן כדי שלא נחזור על אותו קוד ב-register וב-login
 const setAuthCookies = (res, userId, userRole) => {
@@ -20,15 +27,11 @@ const setAuthCookies = (res, userId, userRole) => {
     );
 
     res.cookie('accessToken', accessToken, {
-        httpOnly: true,
-        secure: false,      
-        sameSite: 'lax',
+        ...COOKIE_OPTIONS,
         maxAge: 15 * 60 * 1000              // 15 דקות במילישניות
     });
     res.cookie('refreshToken', refreshToken, {
-        httpOnly: true,
-        secure: false,
-        sameSite: 'lax',
+        ...COOKIE_OPTIONS,
         maxAge: 7 * 24 * 60 * 60 * 1000    // 7 ימים במילישניות
     });
 };
@@ -103,8 +106,8 @@ export const login = async (req, res,next) => {
 
 export const logout = (req, res) => {
     // מחיקת העוגייה על ידי שליחת עוגייה חדשה שתאריך התפוגה שלה הוא "עכשיו"
-     res.clearCookie('accessToken', { httpOnly: true, secure: false, sameSite: 'lax' });
-    res.clearCookie('refreshToken', { httpOnly: true, secure: false, sameSite: 'lax' });
+     res.clearCookie('accessToken', COOKIE_OPTIONS);
+    res.clearCookie('refreshToken', COOKIE_OPTIONS);
     // ─────────────────────────────────────────────────────────────────────────
     res.status(200).json({ message: "נותקת בהצלחה" });
 };
@@ -135,9 +138,7 @@ export const refresh = (req, res, next) => {
         );
 
         res.cookie('accessToken', newAccessToken, {
-            httpOnly: true,
-            secure: false,
-            sameSite: 'lax',
+            ...COOKIE_OPTIONS,
             maxAge: 15 * 60 * 1000
         });
 
