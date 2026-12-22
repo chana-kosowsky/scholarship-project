@@ -1,5 +1,5 @@
 {
-  "name": "node",
+  "name": "scholarship-server",
   "version": "1.0.0",
   "main": "app.js",
   "type": "module",
