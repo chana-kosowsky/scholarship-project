@@ -7,12 +7,17 @@ import { getCurrentAcademicYear } from '../utils/dateHelper.js';
  * ושייכות לשנים אקדמיות מיושנות (לפני יותר משנתיים).
  */
 export const cleanupExpiredDrafts = async () => {
-   const twoYearsAgo = getCurrentAcademicYear() - 2;
-    
-    const result = await Request.deleteMany({ 
-        status: 'draft', 
-        academicYear: { $lt: twoYearsAgo }
-    });
-    
-    console.log(`Cleanup: נמחקו ${result.deletedCount} טיוטות ישנות`);
+    try {
+        const twoYearsAgo = getCurrentAcademicYear() - 2;
+
+        const result = await Request.deleteMany({
+            status: 'draft',
+            academicYear: { $lt: twoYearsAgo }
+        });
+
+        console.log(`Cleanup: נמחקו ${result.deletedCount} טיוטות ישנות`);
+    } catch (err) {
+        // כישלון בניקוי לא צריך להפיל את השרת, הניקוי ירוץ שוב למחרת
+        console.error("Cleanup: ניקוי הטיוטות נכשל:", err.message);
+    }
 };
