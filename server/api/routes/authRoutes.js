@@ -4,7 +4,6 @@ import { register,login,logout, getCurrentUser, refresh
  } from '../controllers/authController.js'; // ייבוא שכבת ה-Controller
 import { auth, authLimiter, validateRegister } from '../middlewares/authMiddlaware.js';
 
-//import { auth } from '../middlewares/authMiddlaware.js'
 const router = express.Router();
 
 // נתיב להרשמה (POST)

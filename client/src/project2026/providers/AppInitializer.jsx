@@ -11,7 +11,7 @@ import '../styles/appInitializer.css'
 export const AppInitializer = ({ children }) => {
     const dispatch = useDispatch();
     // שליפת סטטוסים של טעינה ומשתמש מתוך ה-Slices
-   const { currentUser, loading: userLoading, error } = useSelector(state => state.user);
+   const { currentUser, loading: userLoading } = useSelector(state => state.user);
   
 
    /**

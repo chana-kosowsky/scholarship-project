@@ -37,7 +37,6 @@ app.use(cookieParser())
 // Middleware - מאפשר לשרת לקרוא מידע שנשלח בפורמט JSON
 app.use(express.json());
 // חיבור ה-Routes: כל מה שמתחיל ב-/api/auth יעבור ל-authRoutes
-app.get('/test', (req, res) => res.send("השרת חי וקיים!"));
 app.use('/api/auth', authRoutes);
 app.use('/api/requests', requestRoutes);
 app.use(errorHandler);

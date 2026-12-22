@@ -57,14 +57,6 @@ export const RequestHistory = () => {
         req => req.status === 'draft' && req.academicYear < CURRENT_ACADEMIC_YEAR
     );
 
-    // if (loading) return (
-    //         <div className="min-h-screen bg-slate-50 flex items-center justify-center" dir="rtl">
-    //             <div className="text-center">
-    //                 <div className="history-spinner mx-auto mb-3" />
-    //                 <p className="text-slate-400 text-sm font-semibold">טוען היסטוריה...</p>
-    //             </div>
-    //         </div>
-    //     );
     
         return (
             <div className="min-h-screen bg-slate-50 px-4 py-10" dir="rtl">

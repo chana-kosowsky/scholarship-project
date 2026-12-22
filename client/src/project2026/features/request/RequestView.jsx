@@ -59,9 +59,6 @@ export const RequestView = () => {
         }
     }
 };
-// // מנגנון הגנה: הצגת Loader עד שהנתונים חוזרים מה-Async Thunk
-// if (loading) return <div className="loader">טוען נתונים מהשרת...</div>;
-//     if (!historyData) return <div className="loader">טוען נתונים...</div>;
  if (loading || !historyData) return <ViewSkeleton />;
     return (
         <div className="view-page-wrapper">

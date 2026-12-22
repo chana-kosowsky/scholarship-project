@@ -62,15 +62,13 @@ export const MultiStepForm = (props) => {
     if (isLocked || isViewMode) return;
     const categoryName = stepsMapping[index];
     const categoryData = currentRequest?.[categoryName];
-    console.log("Saving category:", categoryName, categoryData);
     if (categoryName && categoryName !== "summary" && categoryData) {
      try {
         // ה-unwrap וה-toast חייבים להיות כאן בפנים
         await dispatch(updateDraftAsync({ [categoryName]: categoryData })).unwrap();
-        console.log("i am in");
         toast.success('נשמר ✓');
       } catch (error) {
-        console.log("Save error:", error);
+        console.error("שגיאה בשמירה:", error);
         toast.error('שגיאה בשמירה');
       }
     }
