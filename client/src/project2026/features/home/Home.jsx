@@ -81,25 +81,25 @@ export const Home = () => {
               {/* סטטיסטיקות */}
               <div className="stats-row fade-in-up delay-2">
                 <div className="stat-item">
-                  <div className="stat-number">2,400+</div>
-                  <div className="stat-label">בקשות אושרו</div>
+                  <div className="stat-number">5</div>
+                  <div className="stat-label">שלבים להגשה</div>
                 </div>
                 <div className="stat-item">
-                  <div className="stat-number">18</div>
-                  <div className="stat-label">אוניברסיטאות שותפות</div>
+                  <div className="stat-number">100%</div>
+                  <div className="stat-label">הגשה מקוונת</div>
                 </div>
                 <div className="stat-item">
-                  <div className="stat-number">97%</div>
-                  <div className="stat-label">שביעות רצון</div>
+                  <div className="stat-number">24/6</div>
+                  <div className="stat-label">צפייה בסטטוס</div>
                 </div>
               </div>
 
               {/* כפתורים */}
               <div className="btn-group fade-in-up delay-3">
                 <NavLink to="/request" className="primary-btn">
-                  הגשת בקשה להנחה ←
+                  הגשת בקשה למלגה ←
                 </NavLink>
-                <NavLink to="/signUp" className="secondary-btn">
+                <NavLink to="/signIn" className="secondary-btn">
                   כניסה למערכת
                 </NavLink>
               </div>
@@ -133,8 +133,8 @@ export const Home = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FeatureCard icon="⚡" title="תהליך פשוט ומהיר" description="מילוי טפסים ידידותי, מינימום בירוקרטיה. מגישים בפחות מ-10 דקות." delay="delay-1" />
-            <FeatureCard icon="🔒" title="אבטחת מידע מלאה" description="כל המסמכים האישיים שלך מוצפנים ומאובטחים בסטנדרט הבנקאי הגבוה ביותר." delay="delay-2" />
-            <FeatureCard icon="📂" title="כל המסמכים במקום אחד" description="העלה מסמכים פעם אחת — המערכת שומרת הכל ומאפשרת שימוש חוזר בכל בקשה עתידית." delay="delay-3" />
+            <FeatureCard icon="🔒" title="אבטחת מידע מלאה" description="המסמכים האישיים שלך נשמרים באחסון פרטי ונפתחים רק בקישור זמני." delay="delay-2" />
+            <FeatureCard icon="📂" title="כל המסמכים במקום אחד" description="כל המסמכים של הבקשה מרוכזים במקום אחד, ונשמרים בטיוטה עד ההגשה." delay="delay-3" />
           </div>
         </div>
       </section>
@@ -145,7 +145,7 @@ export const Home = () => {
       <section className="logos-strip">
         <div className="max-w-5xl mx-auto">
           <p className="logos-strip-title">
-            מוכר ונתמך על ידי המוסדות האקדמיים המובילים בישראל
+            לסטודנטים מכל המוסדות האקדמיים בישראל
           </p>
           <UniversityLogos />
         </div>

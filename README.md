@@ -21,6 +21,8 @@ The interface is in Hebrew (RTL).
 
 All names and details are made up.
 
+![Home page](docs/screenshots/home.png)
+
 | Request form | Request status |
 |---|---|
 | ![Request form](docs/screenshots/request-form.png) | ![Request status](docs/screenshots/status.png) |
