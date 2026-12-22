@@ -1,5 +1,6 @@
 import Request from '../models/Request.js';
 import User from '../models/User.js';
+import cloudinary from '../config/cloudinary.js';
 import { getMissingFields } from '../utils/checkCompleteness.js';
 import { getCurrentAcademicYear } from '../utils/dateHelper.js';
 /**
@@ -295,8 +296,12 @@ export const updateRequestStatus = async (req, res,next) => {
 //טיפול בקבצים
 export const uploadDocument = async (req, res, next) => {
     try {
-        const { fieldName, academicYear } = req.body;
+        const { fieldName } = req.body;
+        const academicYear = Number(req.body.academicYear); // ב-FormData כל ערך מגיע כמחרוזת
         const userId = req.user.id;
+
+        if (!Number.isInteger(academicYear) || academicYear <= 0)
+            return res.status(400).json({ message: "חובה לציין שנה אקדמית תקינה" });
 
         const validFields = ['studentId', 'fatherId', 'motherId', 'studyProof', 'bankProof'];
         if (!validFields.includes(fieldName))
@@ -307,11 +312,43 @@ export const uploadDocument = async (req, res, next) => {
 
         const fileUrl = req.file.path; // Cloudinary מחזיר URL מלא
 
+        const user = await User.findById(userId).lean();
+        if (!user)
+            return res.status(404).json({ message: "משתמש לא נמצא במערכת" });
+
+        // הקובץ הראשון מועלה לפני שנשמרה טיוטה, ולכן יוצרים אותה כאן אם אינה קיימת
         await Request.findOneAndUpdate(
             { userId, academicYear },
-            { [`documents.${fieldName}`]: fileUrl },
+            {
+                $setOnInsert: {
+                    status: 'draft',
+                    personal: {
+                        firstName: user.firstName,
+                        lastName: user.lastName,
+                        email: user.email,
+                        tz: user.tz
+                    }
+                }
+            },
+            { upsert: true, new: true, setDefaultsOnInsert: true }
+        );
+
+        // המסמך נשמר רק אם הבקשה עדיין טיוטה
+        const updatedRequest = await Request.findOneAndUpdate(
+            { userId, academicYear, status: 'draft' },
+            { $set: { [`documents.${fieldName}`]: fileUrl } },
             { new: true }
         );
+
+        if (!updatedRequest) {
+            // הקובץ כבר הועלה לענן, ולכן מוחקים אותו כדי שלא יישאר שם מסמך אישי מיותר
+            try {
+                await cloudinary.uploader.destroy(req.file.filename, { invalidate: true });
+            } catch (cleanupError) {
+                console.error("מחיקת הקובץ מהענן נכשלה:", cleanupError.message);
+            }
+            return res.status(400).json({ message: "לא ניתן לעדכן מסמכים בבקשה שכבר הוגשה" });
+        }
 
         res.status(200).json({ url: fileUrl });
     } catch (err) {
@@ -325,9 +362,16 @@ export const deleteDraft = async (req, res, next) => {
     try {
         const { requestId } = req.params;
       const currentYear = getCurrentAcademicYear();
-        const request = await Request.findById(requestId);
+        const userId = req.user.id;
 
-        if (!request) return next(new Error("הבקשה לא נמצאה"));
+        // מוודאים שהבקשה שייכת למשתמש שמבקש למחוק אותה
+        const request = await Request.findOne({ _id: requestId, userId });
+
+        if (!request) {
+            const error = new Error("הבקשה לא נמצאה");
+            error.statusCode = 404;
+            return next(error);
+        }
 
         // הגבלה: מחיקה ידנית תתאפשר רק לשנה הנוכחית
         if (request.academicYear !== currentYear) {
@@ -342,7 +386,15 @@ export const deleteDraft = async (req, res, next) => {
             return next(error);
         }
 
-        await Request.findByIdAndDelete(requestId);
+        // התנאים חוזרים כאן כדי שלא תימחק בקשה שהוגשה בין הבדיקה למחיקה
+        const deleted = await Request.findOneAndDelete({ _id: requestId, userId, status: 'draft' });
+
+        if (!deleted) {
+            const error = new Error("לא ניתן למחוק את הבקשה, ייתכן שכבר הוגשה");
+            error.statusCode = 409;
+            return next(error);
+        }
+
         res.status(200).json({ success: true, message: "הטיוטה נמחקה" });
     } catch (error) {
         next(error);

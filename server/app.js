@@ -10,6 +10,8 @@ import { errorHandler } from './api/middlewares/errorMiddleware.js';
 import { cleanupExpiredDrafts } from './api/jobs/cleanupDrafts.js';
 dotenv.config();
 
+const ONE_DAY = 1000 * 60 * 60 * 24;
+
 const app = express();
 app.use(cors({
     origin: 'http://localhost:3000', // הכתובת המדויקת של ה-React שלך
@@ -32,7 +34,9 @@ mongoose.connect(process.env.MONGO_URI)
         console.log("✅ MongoDB Connected");
         //לא רץ בפיתוח
        if (process.env.NODE_ENV === 'production') {
-            setInterval(cleanupExpiredDrafts, 1000 * 60 * 60 * 24 * 30);
+            // setInterval תומך בעד כ-24.8 ימים, ולכן מנקים בעליית השרת ואז פעם ביום
+            cleanupExpiredDrafts();
+            setInterval(cleanupExpiredDrafts, ONE_DAY);
         }
         app.listen(5000, () => console.log("🚀 Server running on port 5000"));
     })
