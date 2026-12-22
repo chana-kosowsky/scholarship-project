@@ -91,7 +91,7 @@ export const fetchRequestByIdAsync = createAsyncThunk(
     'request/fetchById',
     async (id, thunkAPI) => {
         try {
-            const response = await getRequestById(id); // וודאי שקיים ב-Service
+            const response = await getRequestById(id);
             return response;
         } catch (error) {
             return thunkAPI.rejectWithValue(error.response?.data || "שגיאה בשליפת הבקשה");

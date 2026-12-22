@@ -46,7 +46,7 @@ api.interceptors.response.use(
                     await api.post('/auth/refresh');
                     return api(originalRequest);
                 } catch (refreshError) {
-                    // כאן הקסם: אם ה-refresh נכשל, אנחנו פשוט מחזירים שגיאה רגילה.
+                    // אם ה-refresh נכשל, מחזירים שגיאה רגילה.
                     // ה-AppInitializer יראה שיש שגיאה ויפסיק להציג "טוען...".
                     return Promise.reject(refreshError);
                 }

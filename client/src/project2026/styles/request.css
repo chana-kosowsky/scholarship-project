@@ -127,7 +127,7 @@
 /* ── Step Indicator ─────────────────────────────────────── */
 .step-indicator {
   display: flex;
-  flex-direction: row; /* שיניתי מ-row-reverse ל-row */
+  flex-direction: row;
   justify-content: space-between; /* זה יפרוס אותם מקצה לקצה */
   align-items: center;
   position: relative;

@@ -1,11 +1,8 @@
-// middleware/validateRequest.js
-
 const nameRegex = /^[a-zA-Zא-ת\s]{2,}$/;
 
 
 
 export const validateFormats = (req, res, next) => {
-    // הוספנו את school ל-destructuring
     const { family, school, bank } = req.body;
     const errors = [];
 
